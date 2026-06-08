@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0f0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MuscleUp">
+<title>MuscleUp — Upade Alam</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f0b;
+  --surface: #111810;
+  --card: #161e15;
+  --border: #1e2b1e;
+  --accent: #a8ff3e;
+  --accent2: #ff6b2b;
+  --accent3: #38d9f5;
+  --text: #e8f0e8;
+  --muted: #5a7a5a;
+  --veg: #4caf6e;
+  --nonveg: #ff6b2b;
+  --danger: #ff4040;
+  --gold: #ffd966;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* ── SHELL ── */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+  padding: calc(var(--safe-top) + 14px) 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.app-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+.app-logo span { color: var(--text); }
+.top-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.4;
+}
+.day-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+.day-badge.veg { background: rgba(76,175,110,.15); color: var(--veg); border: 1px solid rgba(76,175,110,.3); }
+.day-badge.nonveg { background: rgba(255,107,43,.15); color: var(--nonveg); border: 1px solid rgba(255,107,43,.3); }
+
+/* ── SCROLL CONTENT ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(var(--safe-bottom) + 80px);
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ── PAGES ── */
+.page { display: none; animation: pageIn .2s ease both; }
+.page.active { display: block; }
+@keyframes pageIn {
+  from { opacity:0; transform: translateY(8px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  cursor: pointer;
+  transition: all .15s;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  -webkit-appearance: none;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item .nav-icon { font-size: 20px; line-height: 1; }
+.nav-item:active { opacity: .7; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── TODAY PROGRESS RINGS ── */
+.progress-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.prog-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.ring-wrap {
+  position: relative;
+  width: 52px; height: 52px;
+}
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+.ring-fill {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+}
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+.prog-name {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* ── MEAL CHECK LIST ── */
+.meal-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.meal-item:last-child { border-bottom: none; }
+.meal-item:active { opacity: .6; }
+.meal-check {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all .2s;
+  font-size: 13px;
+}
+.meal-item.done .meal-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #000;
+}
+.meal-info { flex: 1; }
+.meal-title { font-weight: 500; font-size: 14px; line-height: 1.3; }
+.meal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.meal-item.done .meal-title { text-decoration: line-through; color: var(--muted); }
+.meal-kcal-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent2);
+  flex-shrink: 0;
+}
+
+/* ── WATER TRACKER ── */
+.water-drops {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 8px 0 12px;
+}
+.drop {
+  width: 36px; height: 36px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all .2s;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drop.filled { background: var(--accent3); border-color: var(--accent3); }
+.drop:active { transform: rotate(-45deg) scale(.85); }
+.water-text {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent3);
+}
+
+/* ── SLEEP TRACKER ── */
+.sleep-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.sleep-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-appearance: none;
+  transition: all .15s;
+}
+.sleep-btn:active { opacity: .6; }
+.sleep-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  flex: 1;
+  text-align: center;
+}
+.sleep-val.good { color: var(--accent); }
+.sleep-val.ok { color: var(--gold); }
+.sleep-val.bad { color: var(--danger); }
+.sleep-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── WEIGHT LOG ── */
+.weight-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.weight-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  padding: 10px 14px;
+  outline: none;
+  -webkit-appearance: none;
+  width: 100%;
+}
+.weight-input:focus { border-color: var(--accent); }
+.log-btn {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  white-space: nowrap;
+}
+.log-btn:active { opacity: .8; }
+.weight-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.weight-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.weight-entry .we-date { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.weight-entry .we-val { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--accent); }
+.weight-entry .we-del { color: var(--danger); cursor: pointer; font-size: 16px; padding: 0 4px; }
+
+/* ── WEEKLY GRID ── */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.week-day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.wdc-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.wdc-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+.wdc-dot.perfect { background: var(--accent); color: #000; border-color: var(--accent); }
+.wdc-dot.partial { background: var(--gold); color: #000; border-color: var(--gold); }
+.wdc-dot.missed  { background: var(--danger); color: white; border-color: var(--danger); }
+.wdc-dot.today   { border-color: var(--accent); color: var(--accent); }
+.wdc-score { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); }
+
+/* ── STREAK ── */
+.streak-display {
+  text-align: center;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(168,255,62,.05), rgba(255,107,43,.05));
+  border-radius: 12px;
+  border: 1px solid rgba(168,255,62,.1);
+  margin-bottom: 12px;
+}
+.streak-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+}
+.streak-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ── DIET PAGE ── */
+.day-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.day-tab {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-appearance: none;
+  transition: all .15s;
+}
+.day-tab.active.veg { background: rgba(76,175,110,.15); border-color: var(--veg); color: var(--veg); }
+.day-tab.active.nonveg { background: rgba(255,107,43,.15); border-color: var(--nonveg); color: var(--nonveg); }
+.day-tab:active { opacity:.7; }
+
+.diet-day-panel { display: none; }
+.diet-day-panel.active { display: block; }
+
+.diet-meal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.dmc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+}
+.dmc-head:active { opacity: .7; }
+.dmc-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent2);
+  min-width: 50px;
+}
+.dmc-name { flex: 1; font-weight: 600; font-size: 14px; }
+.dmc-kcal {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--accent);
+}
+.dmc-chev { color: var(--muted); font-size: 11px; transition: transform .2s; }
+.diet-meal-card.open .dmc-chev { transform: rotate(180deg); }
+.dmc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .3s ease;
+  border-top: 0px solid var(--border);
+}
+.diet-meal-card.open .dmc-body {
+  max-height: 500px;
+  border-top-width: 1px;
+}
+.dmc-inner { padding: 12px 14px; }
+.dmc-food-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+  gap: 8px;
+}
+.dmc-food-row:last-child { border-bottom: none; }
+.dfc-name { flex: 1; color: var(--text); }
+.dfc-qty { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.dfc-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.dmc-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(168,255,62,.04);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── SETTINGS PAGE ── */
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.si-label { font-weight: 500; font-size: 14px; }
+.si-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.si-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+}
+.reset-btn {
+  width: 100%;
+  background: rgba(255,64,64,.1);
+  border: 1.5px solid rgba(255,64,64,.3);
+  color: var(--danger);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  margin-top: 8px;
+}
+.reset-btn:active { opacity: .7; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--accent);
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  z-index: 100;
+  opacity: 0;
+  transition: all .3s;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background: linear-gradient(135deg, rgba(168,255,62,.08), rgba(56,217,245,.08));
+  border: 1px solid rgba(168,255,62,.2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-banner .ib-icon { font-size: 24px; flex-shrink: 0; }
+.install-banner .ib-text { flex: 1; font-size: 13px; line-height: 1.5; }
+.install-banner .ib-text strong { color: var(--accent); }
+.ib-btn {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+
+/* ── MISC ── */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  margin-bottom: 14px;
+  letter-spacing: -.3px;
+}
+.section-title span { color: var(--accent); }
+
+.empty-state {
+  text-align: center;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.empty-state .es-icon { font-size: 32px; margin-bottom: 8px; }
+
+.macro-mini-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.macro-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.macro-chip.p { color: var(--veg); }
+.macro-chip.c { color: var(--accent2); }
+.macro-chip.f { color: var(--accent3); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div>
+      <div class="app-logo">Muscle<span>Up</span></div>
+      <div id="todayDayBadge" class="day-badge veg">VEG DAY</div>
+    </div>
+    <div class="top-date">
+      <div id="todayDateStr">Loading...</div>
+      <div id="todayDayName" style="font-size:10px;color:var(--muted);margin-top:2px;"></div>
+    </div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- ══════ HOME PAGE ══════ -->
+    <div class="page active" id="page-home">
+
+      <div id="installBanner" class="install-banner" style="display:none">
+        <div class="ib-icon">📲</div>
+        <div class="ib-text"><strong>Install as App</strong><br>Chrome menu → "Add to Home screen" dabao</div>
+        <button class="ib-btn" onclick="document.getElementById('installBanner').style.display='none'">OK</button>
+      </div>
+
+      <div class="section-title">Today's <span>Progress</span></div>
+
+      <!-- RINGS -->
+      <div class="card">
+        <div class="card-title">📊 Daily Goals</div>
+        <div class="progress-row">
+          <div class="prog-item">
+            <div class="ring-wrap">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle class="ring-bg" cx="26" cy="26" r="20"/>
+                <circle class="ring-fill" id="ring-meals" cx="26" cy="26" r="20" stroke="var(--accent)"
+                  stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+              </svg>
+              <div class="ring-label" id="lbl-meals">0/4</div>
+            </div>
+            <div class="prog-name">Meals</div>
+          </div>
+          <div class="prog-item">
+            <div class="ring-wrap">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle class="ring-bg" cx="26" cy="26" r="20"/>
+                <circle class="ring-fill" id="ring-water" cx="26" cy="26" r="20" stroke="var(--accent3)"
+                  stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+              </svg>
+              <div class="ring-label" id="lbl-water">0/8</div>
+            </div>
+            <div class="prog-name">Water</div>
+          </div>
+          <div class="prog-item">
+            <div class="ring-wrap">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle class="ring-bg" cx="26" cy="26" r="20"/>
+                <circle class="ring-fill" id="ring-sleep" cx="26" cy="26" r="20" stroke="var(--gold)"
+                  stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+              </svg>
+              <div class="ring-label" id="lbl-sleep">0h</div>
+            </div>
+            <div class="prog-name">Sleep</div>
+          </div>
+          <div class="prog-item">
+            <div class="ring-wrap">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle class="ring-bg" cx="26" cy="26" r="20"/>
+                <circle class="ring-fill" id="ring-kcal" cx="26" cy="26" r="20" stroke="var(--accent2)"
+                  stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+              </svg>
+              <div class="ring-label" id="lbl-kcal" style="font-size:9px;">0</div>
+            </div>
+            <div class="prog-name">Kcal</div>
+          </div>
+        </div>
+        <div id="streakMini" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);"></div>
+      </div>
+
+      <!-- MEAL CHECKLIST -->
+      <div class="card">
+        <div class="card-title">🍽️ Today's Meals</div>
+        <div id="mealChecklist"></div>
+      </div>
+
+      <!-- WATER -->
+      <div class="card">
+        <div class="card-title">💧 Water Intake</div>
+        <div class="water-drops" id="waterDrops"></div>
+        <div class="water-text" id="waterText">0 / 8 glasses (0 ml)</div>
+      </div>
+
+      <!-- SLEEP -->
+      <div class="card">
+        <div class="card-title">😴 Sleep Log</div>
+        <div class="sleep-row">
+          <button class="sleep-btn" onclick="changeSleep(-0.5)">−</button>
+          <div class="sleep-val" id="sleepVal">7.5</div>
+          <button class="sleep-btn" onclick="changeSleep(0.5)">+</button>
+        </div>
+        <div class="sleep-hint" id="sleepHint">Tap +/− to log last night's sleep</div>
+      </div>
+
+    </div>
+
+    <!-- ══════ DIET PAGE ══════ -->
+    <div class="page" id="page-diet">
+      <div class="section-title">Weekly <span>Diet</span></div>
+
+      <div class="day-tabs" id="dietDayTabs"></div>
+
+      <div id="dietDayPanels"></div>
+    </div>
+
+    <!-- ══════ PROGRESS PAGE ══════ -->
+    <div class="page" id="page-progress">
+      <div class="section-title">Your <span>Progress</span></div>
+
+      <!-- Streak -->
+      <div class="streak-display">
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-label">🔥 Day Streak (meals completed)</div>
+      </div>
+
+      <!-- Weekly grid -->
+      <div class="card">
+        <div class="card-title">📅 This Week</div>
+        <div class="week-grid" id="weekGrid"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+          <span style="font-size:11px;color:var(--muted);">🟢 Perfect &nbsp; 🟡 Partial &nbsp; 🔴 Missed &nbsp; ⬜ Today</span>
+        </div>
+      </div>
+
+      <!-- Weight log -->
+      <div class="card">
+        <div class="card-title">⚖️ Weight Log</div>
+        <div class="weight-input-row">
+          <input class="weight-input" id="weightInput" type="number" step="0.1" min="30" max="150" placeholder="58.5 kg">
+          <button class="log-btn" onclick="logWeight()">LOG</button>
+        </div>
+        <div class="weight-history" id="weightHistory"></div>
+      </div>
+
+      <!-- Stats summary -->
+      <div class="card">
+        <div class="card-title">📈 This Week Stats</div>
+        <div id="weekStats"></div>
+      </div>
+
+    </div>
+
+    <!-- ══════ SETTINGS PAGE ══════ -->
+    <div class="page" id="page-settings">
+      <div class="section-title">⚙️ <span>Settings</span></div>
+
+      <div class="settings-item">
+        <div><div class="si-label">Profile</div><div class="si-sub">Upade Alam · 58kg · 5'7"</div></div>
+        <div class="si-val">Edit</div>
+      </div>
+      <div class="settings-item">
+        <div><div class="si-label">Daily Calorie Target</div><div class="si-sub">For skinny bulk</div></div>
+        <div class="si-val">2500 kcal</div>
+      </div>
+      <div class="settings-item">
+        <div><div class="si-label">Protein Target</div><div class="si-sub">~2.6g per kg body weight</div></div>
+        <div class="si-val">150g</div>
+      </div>
+      <div class="settings-item">
+        <div><div class="si-label">Water Target</div><div class="si-sub">Minimum daily intake</div></div>
+        <div class="si-val">8 glasses</div>
+      </div>
+      <div class="settings-item">
+        <div><div class="si-label">Sleep Target</div><div class="si-sub">For muscle recovery</div></div>
+        <div class="si-val">7–8 hours</div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:8px;color:var(--muted);">HOW TO INSTALL AS APP</div>
+        <div class="card" style="font-size:13px;line-height:1.8;color:var(--muted);">
+          1. Chrome browser mein kholo<br>
+          2. Top-right menu (3 dots) dabao<br>
+          3. <strong style="color:var(--text)">"Add to Home screen"</strong> select karo<br>
+          4. Name rakhke "Add" karo<br>
+          5. Home screen pe icon aa jayega ✅
+        </div>
+      </div>
+
+      <div style="margin-top:4px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">⚠️ Danger zone</div>
+        <button class="reset-btn" onclick="confirmReset()">🗑️ Reset All Today's Data</button>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);line-height:1.8;">
+        MuscleUp v1.0 · Made for Upade Alam<br>
+        Kanpur–Lucknow · Bulk Diet Tracker<br>
+        Data stored locally on your phone
+      </div>
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="showPage('home',this)" id="nav-home">
+      <span class="nav-icon">🏠</span>Home
+    </button>
+    <button class="nav-item" onclick="showPage('diet',this)" id="nav-diet">
+      <span class="nav-icon">🥗</span>Diet
+    </button>
+    <button class="nav-item" onclick="showPage('progress',this)" id="nav-progress">
+      <span class="nav-icon">📈</span>Progress
+    </button>
+    <button class="nav-item" onclick="showPage('settings',this)" id="nav-settings">
+      <span class="nav-icon">⚙️</span>Settings
+    </button>
+  </nav>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+
+const WEEK_DATA = {
+  mon: { type:'veg', label:'Mon', meals:[
+    { time:'7:30 AM', name:'Breakfast', kcal:580, foods:[
+      {n:'Paneer bhurji (100g paneer)',q:'with spices',cost:'₹25'},{n:'Whole wheat roti',q:'3 rotis',cost:'₹10'},
+      {n:'Banana',q:'2 medium',cost:'₹10'},{n:'Whole milk',q:'250ml',cost:'₹15'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Paneer is your main protein on veg days. Milk adds easy calories.'},
+    { time:'1:00 PM', name:'Lunch', kcal:820, foods:[
+      {n:'Rajma / Chana dal',q:'1.5 katori',cost:'₹12'},{n:'Rice (cooked)',q:'2 cups',cost:'₹8'},
+      {n:'Sabzi + ghee',q:'any seasonal',cost:'₹10'},{n:'Dahi',q:'1 bowl 200g',cost:'₹10'}
+    ], note:'💡 Rajma-chawal = great bulk meal. Always add ghee.'},
+    { time:'4:30 PM', name:'Pre-Workout Snack', kcal:260, foods:[
+      {n:'Banana',q:'2',cost:'₹10'},{n:'Peanut butter',q:'1.5 tbsp',cost:'₹8'}
+    ], note:'⚡ Eat 30–40 min before gym.'},
+    { time:'8:30 PM', name:'Dinner', kcal:620, foods:[
+      {n:'Paneer / Soya chunks',q:'100g paneer or 80g soya',cost:'₹20'},{n:'Roti',q:'3 rotis',cost:'₹10'},
+      {n:'Dal',q:'1 katori',cost:'₹8'}
+    ], note:'🌙 Soya chunks = cheapest veg protein.'}
+  ]},
+  tue: { type:'veg', label:'Tue', meals:[
+    { time:'7:30 AM', name:'Breakfast', kcal:560, foods:[
+      {n:'Besan cheela',q:'3 medium',cost:'₹12'},{n:'Whole milk',q:'250ml',cost:'₹15'},
+      {n:'Banana',q:'2',cost:'₹10'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Besan cheela = high protein, cheap, filling.'},
+    { time:'1:00 PM', name:'Lunch', kcal:850, foods:[
+      {n:'Soya chunks curry',q:'80g dry',cost:'₹10'},{n:'Rice',q:'2 cups',cost:'₹8'},
+      {n:'Dal tadka',q:'1 katori',cost:'₹8'},{n:'Ghee',q:'1 tsp',cost:'₹3'}
+    ], note:'💡 Soya + dal = best veg protein combo.'},
+    { time:'4:30 PM', name:'Pre-Workout Snack', kcal:220, foods:[
+      {n:'Banana',q:'2',cost:'₹10'},{n:'Roasted chana',q:'30g',cost:'₹5'}
+    ], note:'⚡ Cheap, crunchy, easy to carry.'},
+    { time:'8:30 PM', name:'Dinner', kcal:600, foods:[
+      {n:'Paneer sabzi',q:'100g paneer',cost:'₹25'},{n:'Roti',q:'3 rotis',cost:'₹8'},{n:'Dahi',q:'1 bowl',cost:'₹10'}
+    ], note:'🌙 Protein priority at night.'}
+  ]},
+  wed: { type:'nonveg', label:'Wed', meals:[
+    { time:'7:30 AM', name:'Breakfast', kcal:650, foods:[
+      {n:'Boiled eggs (whole)',q:'4 eggs with yolk',cost:'₹20'},{n:'Roti',q:'3 rotis',cost:'₹10'},
+      {n:'Banana',q:'2',cost:'₹10'},{n:'Milk',q:'250ml',cost:'₹15'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Non-veg days = strongest protein days. Never skip yolk.'},
+    { time:'1:00 PM', name:'Lunch', kcal:920, foods:[
+      {n:'Chicken',q:'150g cooked',cost:'₹45'},{n:'Rice',q:'2 cups',cost:'₹8'},
+      {n:'Dal',q:'1 katori',cost:'₹8'},{n:'Sabzi + ghee',q:'any',cost:'₹10'}
+    ], note:'💡 Chicken + dal + rice = best bulk meal. 40g protein!'},
+    { time:'4:30 PM', name:'Pre-Workout Snack', kcal:240, foods:[
+      {n:'Boiled eggs',q:'2',cost:'₹10'},{n:'Banana',q:'1–2',cost:'₹10'}
+    ], note:'⚡ Eggs = slow protein, banana = fast carbs.'},
+    { time:'8:30 PM', name:'Dinner', kcal:580, foods:[
+      {n:'Eggs',q:'3 eggs any style',cost:'₹15'},{n:'Roti',q:'2–3',cost:'₹8'},{n:'Dal / Sabzi',q:'1 katori',cost:'₹8'}
+    ], note:'🌙 Eggs at night = overnight muscle repair.'}
+  ]},
+  thu: { type:'veg', label:'Thu', meals:[
+    { time:'7:30 AM', name:'Breakfast', kcal:570, foods:[
+      {n:'Dalia with milk',q:'1.5 cups cooked',cost:'₹12'},{n:'Milk',q:'250ml',cost:'₹15'},
+      {n:'Banana',q:'2',cost:'₹10'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Dalia = complex carbs, cheap, filling. Add jaggery if needed.'},
+    { time:'1:00 PM', name:'Lunch', kcal:840, foods:[
+      {n:'Chana masala (kala chana)',q:'1.5 katori',cost:'₹12'},{n:'Rice + roti',q:'1 cup + 2 rotis',cost:'₹10'},
+      {n:'Soya sabzi side',q:'50g soya',cost:'₹6'},{n:'Dahi',q:'1 bowl',cost:'₹10'}
+    ], note:'💡 Kala chana = more protein, cheaper than regular chana.'},
+    { time:'4:30 PM', name:'Pre-Workout Snack', kcal:200, foods:[
+      {n:'Banana',q:'2',cost:'₹10'}
+    ], note:'⚡ Simple hai, kaam karta hai.'},
+    { time:'8:30 PM', name:'Dinner', kcal:590, foods:[
+      {n:'Paneer bhurji/sabzi',q:'100g paneer',cost:'₹25'},{n:'Roti',q:'3',cost:'₹8'},{n:'Dal',q:'1 katori',cost:'₹8'}
+    ], note:'🌙 Paneer at night = slow protein release.'}
+  ]},
+  fri: { type:'nonveg', label:'Fri', meals:[
+    { time:'7:30 AM', name:'Breakfast', kcal:650, foods:[
+      {n:'Masala omelette',q:'4 eggs + onion + tomato',cost:'₹22'},{n:'Roti',q:'3',cost:'₹10'},
+      {n:'Milk',q:'250ml',cost:'₹15'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Masala omelette with veggies = filling + protein-rich.'},
+    { time:'1:00 PM', name:'Lunch', kcal:900, foods:[
+      {n:'Chicken curry/grilled',q:'150g cooked',cost:'₹45'},{n:'Rice',q:'2 cups',cost:'₹8'},
+      {n:'Dal',q:'1 katori',cost:'₹8'},{n:'Sabzi + ghee',q:'any',cost:'₹8'}
+    ], note:'💡 Grilled > curry for fat control. No deep fry.'},
+    { time:'4:30 PM', name:'Pre-Workout Snack', kcal:230, foods:[
+      {n:'Boiled eggs',q:'2',cost:'₹10'},{n:'Banana',q:'1',cost:'₹5'}
+    ], note:'⚡ Classic pre-workout.'},
+    { time:'8:30 PM', name:'Dinner', kcal:570, foods:[
+      {n:'Eggs / leftover chicken',q:'3 eggs or 100g chicken',cost:'₹15–30'},{n:'Roti + dal',q:'2 roti + 1 katori',cost:'₹12'}
+    ], note:'🌙 Use leftover chicken to save cost.'}
+  ]},
+  sat: { type:'nonveg', label:'Sat', meals:[
+    { time:'8:00 AM', name:'Breakfast', kcal:680, foods:[
+      {n:'Egg bhurji',q:'4 eggs',cost:'₹20'},{n:'Paratha with ghee',q:'2 parathas',cost:'₹15'},
+      {n:'Milk + banana',q:'250ml + 1',cost:'₹20'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Saturday bulk day. Paratha + ghee = high calorie, enjoy it.'},
+    { time:'1:30 PM', name:'Lunch', kcal:880, foods:[
+      {n:'Chicken curry/keema',q:'150g',cost:'₹45'},{n:'Rice',q:'2 cups',cost:'₹8'},{n:'Dal + salad',q:'1 katori + kaccha pyaaz',cost:'₹10'}
+    ], note:'💡 Keema is sometimes cheaper than pieces. Check market.'},
+    { time:'5:00 PM', name:'Snack', kcal:200, foods:[
+      {n:'Boiled eggs',q:'2',cost:'₹10'},{n:'Banana',q:'1',cost:'₹5'}
+    ], note:'⚡ Light snack.'},
+    { time:'9:00 PM', name:'Dinner', kcal:560, foods:[
+      {n:'Eggs',q:'3',cost:'₹15'},{n:'Roti + dal',q:'3 roti + 1 katori',cost:'₹14'}
+    ], note:'🌙 Light dinner if lunch was big.'}
+  ]},
+  sun: { type:'nonveg', label:'Sun', meals:[
+    { time:'9:00 AM', name:'Breakfast (Late)', kcal:620, foods:[
+      {n:'Anda paratha',q:'2 egg parathas',cost:'₹25'},{n:'Dahi',q:'1 bowl',cost:'₹10'},
+      {n:'Milk',q:'1 glass',cost:'₹15'},{n:'Whey shake',q:'1 scoop',cost:'₹50'}
+    ], note:'💡 Sunday rest day. Anda paratha = classic, enjoy it.'},
+    { time:'2:00 PM', name:'Big Sunday Lunch', kcal:950, foods:[
+      {n:'Chicken (any style)',q:'150–200g',cost:'₹50'},{n:'Rice + roti',q:'generous',cost:'₹12'},{n:'Dal + sabzi + salad',q:'full thali',cost:'₹12'}
+    ], note:'💡 Biggest meal of the week. Khao aur rest karo. No guilt.'},
+    { time:'6:00 PM', name:'Evening Snack', kcal:180, foods:[
+      {n:'Boiled egg',q:'2',cost:'₹10'},{n:'Banana/fruit',q:'1',cost:'₹5'}
+    ], note:'⚡ Light rest day snack.'},
+    { time:'9:00 PM', name:'Dinner (Light)', kcal:480, foods:[
+      {n:'Eggs / leftover chicken',q:'2–3 eggs',cost:'₹15'},{n:'Roti',q:'2',cost:'₹6'},{n:'Dal/sabzi',q:'light',cost:'₹6'}
+    ], note:'🌙 Light Sunday dinner. Kal Monday — new week starts!'}
+  ]}
+};
+
+const DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
+
+// ══════════════════════════════════════════
+//  STATE (localStorage-backed)
+// ══════════════════════════════════════════
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('muscleup_state');
+    return raw ? JSON.parse(raw) : {};
+  } catch(e) { return {}; }
+}
+
+function saveState(s) {
+  try { localStorage.setItem('muscleup_state', JSON.stringify(s)); } catch(e){}
+}
+
+function getTodayData() {
+  const s = loadState();
+  const k = todayKey();
+  if (!s[k]) s[k] = { meals:[], water:0, sleep:7.5, weight:null };
+  return { state:s, key:k, data:s[k] };
+}
+
+function saveTodayField(field, val) {
+  const {state, key} = getTodayData();
+  state[key][field] = val;
+  saveState(state);
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+
+let currentPage = 'home';
+
+function init() {
+  setDateHeader();
+  buildMealChecklist();
+  buildWaterDrops();
+  buildDietPage();
+  buildWeekGrid();
+  loadTodayData();
+  updateRings();
+  updateStreak();
+  updateWeightHistory();
+  updateWeekStats();
+
+  // show install banner hint once
+  const shown = localStorage.getItem('mu_install_shown');
+  if (!shown) {
+    document.getElementById('installBanner').style.display = 'flex';
+    localStorage.setItem('mu_install_shown', '1');
+  }
+}
+
+// ══════════════════════════════════════════
+//  DATE HEADER
+// ══════════════════════════════════════════
+
+function setDateHeader() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dayKey = DAY_KEYS[now.getDay()];
+  const dayData = WEEK_DATA[dayKey];
+
+  document.getElementById('todayDateStr').textContent =
+    `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('todayDayName').textContent = days[now.getDay()];
+
+  const badge = document.getElementById('todayDayBadge');
+  if (dayData.type === 'veg') {
+    badge.textContent = '🥦 VEG DAY';
+    badge.className = 'day-badge veg';
+  } else {
+    badge.textContent = '🍗 NON-VEG DAY';
+    badge.className = 'day-badge nonveg';
+  }
+}
+
+// ══════════════════════════════════════════
+//  MEAL CHECKLIST
+// ══════════════════════════════════════════
+
+function buildMealChecklist() {
+  const now = new Date();
+  const dayKey = DAY_KEYS[now.getDay()];
+  const meals = WEEK_DATA[dayKey].meals;
+  const {data} = getTodayData();
+  const checkedMeals = data.meals || [];
+
+  const el = document.getElementById('mealChecklist');
+  el.innerHTML = '';
+
+  meals.forEach((meal, i) => {
+    const done = checkedMeals.includes(i);
+    const div = document.createElement('div');
+    div.className = 'meal-item' + (done ? ' done' : '');
+    div.id = `meal-item-${i}`;
+    div.onclick = () => toggleMeal(i);
+    div.innerHTML = `
+      <div class="meal-check">${done ? '✓' : ''}</div>
+      <div class="meal-info">
+        <div class="meal-title">${meal.name}</div>
+        <div class="meal-sub">${meal.time}</div>
+      </div>
+      <div class="meal-kcal-badge">${meal.kcal} kcal</div>`;
+    el.appendChild(div);
+  });
+}
+
+function toggleMeal(idx) {
+  const {state, key, data} = getTodayData();
+  const meals = data.meals || [];
+  const pos = meals.indexOf(idx);
+  if (pos === -1) { meals.push(idx); showToast('✅ Meal logged!'); }
+  else { meals.splice(pos, 1); }
+  state[key].meals = meals;
+  saveState(state);
+  buildMealChecklist();
+  updateRings();
+  updateStreak();
+  saveWeeklyRecord();
+}
+
+// ══════════════════════════════════════════
+//  WATER
+// ══════════════════════════════════════════
+
+function buildWaterDrops() {
+  const {data} = getTodayData();
+  const water = data.water || 0;
+  const el = document.getElementById('waterDrops');
+  el.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop' + (i < water ? ' filled' : '');
+    d.onclick = () => setWater(i < water ? i : i+1);
+    el.appendChild(d);
+  }
+  document.getElementById('waterText').textContent =
+    `${water} / 8 glasses (${water * 250} ml)`;
+  updateRings();
+}
+
+function setWater(n) {
+  saveTodayField('water', n);
+  buildWaterDrops();
+  if (n >= 8) showToast('💧 Water goal complete!');
+}
+
+// ══════════════════════════════════════════
+//  SLEEP
+// ══════════════════════════════════════════
+
+function loadSleep() {
+  const {data} = getTodayData();
+  setSleepUI(data.sleep || 7.5);
+}
+
+function changeSleep(delta) {
+  const {data} = getTodayData();
+  let s = (data.sleep || 7.5) + delta;
+  s = Math.max(0, Math.min(12, s));
+  saveTodayField('sleep', s);
+  setSleepUI(s);
+  updateRings();
+}
+
+function setSleepUI(val) {
+  const el = document.getElementById('sleepVal');
+  el.textContent = val + 'h';
+  if (val >= 7) { el.className = 'sleep-val good'; }
+  else if (val >= 6) { el.className = 'sleep-val ok'; }
+  else { el.className = 'sleep-val bad'; }
+  const hints = {
+    good: '💪 Achi neend! Muscles recover karte hain.',
+    ok: '⚠️ Thodi kam neend. Try 7–8 hours.',
+    bad: '❌ Bahut kam neend. Gains suffer honge.'
+  };
+  const key = val >= 7 ? 'good' : val >= 6 ? 'ok' : 'bad';
+  document.getElementById('sleepHint').textContent = hints[key];
+}
+
+// ══════════════════════════════════════════
+//  RINGS
+// ══════════════════════════════════════════
+
+function updateRings() {
+  const {data} = getTodayData();
+  const now = new Date();
+  const dayKey = DAY_KEYS[now.getDay()];
+  const totalMeals = WEEK_DATA[dayKey].meals.length;
+  const doneMeals = (data.meals || []).length;
+  const water = data.water || 0;
+  const sleep = data.sleep || 0;
+
+  const doneMealsKcal = (data.meals||[]).reduce((sum,i) => {
+    return sum + (WEEK_DATA[dayKey].meals[i]?.kcal || 0);
+  }, 0);
+
+  setRing('ring-meals', doneMeals/totalMeals);
+  setRing('ring-water', water/8);
+  setRing('ring-sleep', Math.min(sleep/8,1));
+  setRing('ring-kcal', Math.min(doneMealsKcal/2500,1));
+
+  document.getElementById('lbl-meals').textContent = `${doneMeals}/${totalMeals}`;
+  document.getElementById('lbl-water').textContent = `${water}/8`;
+  document.getElementById('lbl-sleep').textContent = `${sleep}h`;
+  document.getElementById('lbl-kcal').textContent = doneMealsKcal > 999
+    ? Math.round(doneMealsKcal/100)/10+'k'
+    : doneMealsKcal;
+}
+
+function setRing(id, pct) {
+  const circ = 125.6;
+  const offset = circ - (pct * circ);
+  document.getElementById(id).style.strokeDashoffset = Math.max(0, offset);
+}
+
+// ══════════════════════════════════════════
+//  STREAK
+// ══════════════════════════════════════════
+
+function updateStreak() {
+  const streak = calcStreak();
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('streakMini').textContent =
+    streak > 0 ? `🔥 ${streak} day streak!` : 'Complete meals to build streak';
+}
+
+function calcStreak() {
+  const s = loadState();
+  let streak = 0;
+  const now = new Date();
+  for (let i = 0; i <= 30; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const k = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    const data = s[k];
+    if (!data) break;
+    const dayKey = DAY_KEYS[d.getDay()];
+    const totalMeals = WEEK_DATA[dayKey].meals.length;
+    const done = (data.meals||[]).length;
+    if (done >= Math.ceil(totalMeals * 0.75)) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+// ══════════════════════════════════════════
+//  WEEKLY RECORD SAVE
+// ══════════════════════════════════════════
+
+function saveWeeklyRecord() {
+  // already saved via loadState/saveState per day
+}
+
+// ══════════════════════════════════════════
+//  WEEK GRID
+// ══════════════════════════════════════════
+
+function buildWeekGrid() {
+  const now = new Date();
+  const dayOfWeek = now.getDay(); // 0=sun
+  const s = loadState();
+  const el = document.getElementById('weekGrid');
+  el.innerHTML = '';
+
+  const labels = ['S','M','T','W','T','F','S'];
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - dayOfWeek + i);
+    const k = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    const isToday = i === dayOfWeek;
+    const isPast = i < dayOfWeek;
+    const data = s[k];
+
+    let cls = 'wdc-dot';
+    let emoji = labels[i];
+
+    if (isToday) {
+      cls += ' today';
+    } else if (isPast && data) {
+      const dayKey = DAY_KEYS[d.getDay()];
+      const total = WEEK_DATA[dayKey].meals.length;
+      const done = (data.meals||[]).length;
+      if (done >= total) { cls += ' perfect'; emoji = '✓'; }
+      else if (done >= Math.ceil(total*0.5)) { cls += ' partial'; emoji = '~'; }
+      else { cls += ' missed'; emoji = '✗'; }
+    }
+
+    const cell = document.createElement('div');
+    cell.className = 'week-day-cell';
+    cell.innerHTML = `
+      <div class="wdc-label">${labels[i]}</div>
+      <div class="${cls}">${emoji}</div>`;
+    el.appendChild(cell);
+  }
+}
+
+// ══════════════════════════════════════════
+//  WEIGHT LOG
+// ══════════════════════════════════════════
+
+function logWeight() {
+  const input = document.getElementById('weightInput');
+  const val = parseFloat(input.value);
+  if (isNaN(val) || val < 30 || val > 150) {
+    showToast('⚠️ Valid weight daalo (30–150 kg)');
+    return;
+  }
+  const {state, key} = getTodayData();
+  if (!state.weights) state.weights = [];
+  state.weights.unshift({ date: todayKey(), val });
+  if (state.weights.length > 30) state.weights = state.weights.slice(0, 30);
+  saveState(state);
+  input.value = '';
+  updateWeightHistory();
+  showToast(`⚖️ ${val} kg logged!`);
+}
+
+function updateWeightHistory() {
+  const s = loadState();
+  const weights = s.weights || [];
+  const el = document.getElementById('weightHistory');
+
+  if (!weights.length) {
+    el.innerHTML = '<div class="empty-state"><div class="es-icon">⚖️</div>Koi weight log nahi hai abhi.<br>Pehla entry karo!</div>';
+    return;
+  }
+
+  el.innerHTML = weights.slice(0,7).map((w,i) => `
+    <div class="weight-entry">
+      <span class="we-date">${formatDate(w.date)}</span>
+      <span class="we-val">${w.val} kg</span>
+      <span class="we-del" onclick="deleteWeight(${i})">×</span>
+    </div>`).join('');
+}
+
+function deleteWeight(idx) {
+  const s = loadState();
+  if (s.weights) {
+    s.weights.splice(idx, 1);
+    saveState(s);
+    updateWeightHistory();
+  }
+}
+
+function formatDate(key) {
+  const parts = key.split('-');
+  const months = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parts[2]} ${months[parseInt(parts[1])]}`;
+}
+
+// ══════════════════════════════════════════
+//  WEEK STATS
+// ══════════════════════════════════════════
+
+function updateWeekStats() {
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const s = loadState();
+  let totalMeals = 0, doneMeals = 0, totalWater = 0, daysLogged = 0;
+
+  for (let i = 0; i <= dayOfWeek; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - dayOfWeek + i);
+    const k = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    const data = s[k];
+    const dayKey = DAY_KEYS[d.getDay()];
+    totalMeals += WEEK_DATA[dayKey].meals.length;
+    if (data) {
+      doneMeals += (data.meals||[]).length;
+      totalWater += (data.water||0);
+      daysLogged++;
+    }
+  }
+
+  const avgWater = daysLogged ? Math.round(totalWater / daysLogged * 10)/10 : 0;
+  const mealPct = totalMeals ? Math.round(doneMeals/totalMeals*100) : 0;
+
+  document.getElementById('weekStats').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:var(--surface);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent);">${mealPct}%</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Meals Complete</div>
+      </div>
+      <div style="background:var(--surface);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent3);">${avgWater}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Avg Water (glasses)</div>
+      </div>
+      <div style="background:var(--surface);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--gold);">${daysLogged}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Days Tracked</div>
+      </div>
+      <div style="background:var(--surface);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">${calcStreak()}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Current Streak</div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+//  DIET PAGE
+// ══════════════════════════════════════════
+
+function buildDietPage() {
+  const tabsEl = document.getElementById('dietDayTabs');
+  const panelsEl = document.getElementById('dietDayPanels');
+  const now = new Date();
+  const todayIdx = now.getDay(); // 0=sun
+
+  const orderedKeys = ['mon','tue','wed','thu','fri','sat','sun'];
+
+  orderedKeys.forEach((key, i) => {
+    const dayData = WEEK_DATA[key];
+    const isToday = DAY_KEYS[now.getDay()] === key;
+
+    // Tab
+    const btn = document.createElement('button');
+    btn.className = `day-tab${isToday ? ' active ' + dayData.type : ''}`;
+    btn.textContent = dayData.label + (isToday ? ' ★' : '');
+    btn.onclick = () => switchDietDay(key, btn, dayData.type);
+    btn.id = `dtab-${key}`;
+    tabsEl.appendChild(btn);
+
+    // Panel
+    const panel = document.createElement('div');
+    panel.className = `diet-day-panel${isToday ? ' active' : ''}`;
+    panel.id = `dpanel-${key}`;
+
+    // Day header
+    const badge = dayData.type === 'veg'
+      ? '<span style="color:var(--veg);font-size:12px;font-family:\'JetBrains Mono\',monospace;">🥦 VEG DAY</span>'
+      : '<span style="color:var(--nonveg);font-size:12px;font-family:\'JetBrains Mono\',monospace;">🍗 NON-VEG DAY</span>';
+
+    let html = `<div style="margin-bottom:12px;">${badge}</div>`;
+
+    dayData.meals.forEach((meal, mi) => {
+      const mid = `dm-${key}-${mi}`;
+      html += `<div class="diet-meal-card" id="${mid}">
+        <div class="dmc-head" onclick="toggleDietMeal('${mid}')">
+          <span class="dmc-time">${meal.time}</span>
+          <span class="dmc-name">${meal.name}</span>
+          <span class="dmc-kcal">${meal.kcal}</span>
+          <span class="dmc-chev">▾</span>
+        </div>
+        <div class="dmc-body">
+          <div class="dmc-inner">
+            ${meal.foods.map(f => `
+              <div class="dmc-food-row">
+                <span class="dfc-name">${f.n}</span>
+                <span class="dfc-qty">${f.q}</span>
+                <span class="dfc-cost">${f.cost}</span>
+              </div>`).join('')}
+            <div class="dmc-note">${meal.note}</div>
+          </div>
+        </div>
+      </div>`;
+    });
+
+    panel.innerHTML = html;
+    panelsEl.appendChild(panel);
+  });
+}
+
+function switchDietDay(key, btn, type) {
+  document.querySelectorAll('.diet-day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active','veg','nonveg'));
+  document.getElementById(`dpanel-${key}`).classList.add('active');
+  btn.classList.add('active', type);
+  document.getElementById('scrollArea').scrollTop = 0;
+}
+
+function toggleDietMeal(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ══════════════════════════════════════════
+//  LOAD TODAY DATA
+// ══════════════════════════════════════════
+
+function loadTodayData() {
+  loadSleep();
+  buildWaterDrops();
+  buildMealChecklist();
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scrollArea').scrollTop = 0;
+  currentPage = name;
+
+  if (name === 'progress') {
+    buildWeekGrid();
+    updateWeightHistory();
+    updateWeekStats();
+    updateStreak();
+  }
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ══════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════
+
+function confirmReset() {
+  if (confirm('Aaj ka sara data delete ho jayega. Sure ho?')) {
+    const s = loadState();
+    const k = todayKey();
+    delete s[k];
+    saveState(s);
+    loadTodayData();
+    updateRings();
+    updateStreak();
+    showToast('🗑️ Today data reset!');
+  }
+}
+
+// ══════════════════════════════════════════
+//  START
+// ══════════════════════════════════════════
+
+init();
+
+// Auto-refresh every minute (for time-based UI)
+setInterval(() => {
+  setDateHeader();
+  updateRings();
+}, 60000);
+</script>
+</body>
+</html>
